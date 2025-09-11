@@ -1,58 +1,51 @@
 package stepdefinitions;
 
+import org.openqa.selenium.WebDriver;
+
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.reporter.ExtentSparkReporter;
-import setup.base;
+import setup.Base;
 
 import io.cucumber.java.After;
 import io.cucumber.java.AfterAll;
-import io.cucumber.java.AfterStep;
 import io.cucumber.java.Before;
 import io.cucumber.java.BeforeAll;
-import io.cucumber.java.BeforeStep;
 import io.cucumber.java.Scenario;
 
-public class hooks extends base{
+public class hooks extends Base {
 
-	static ExtentSparkReporter spark;
-	static ExtentReports extReports;
-	static ExtentTest extTest;
-	
+	public static WebDriver driver; // WebDriver instance
+	public static ExtentReports extReports;
+	public static ExtentTest extTest;
+	public static ExtentSparkReporter spark;
+
 	@BeforeAll
-	public static void ExtentRepotSetup() {
-		spark=new ExtentSparkReporter("reports//ExtentReport.html");
-		extReports=new ExtentReports();
+	public static void extentReportSetup() {
+		spark = new ExtentSparkReporter("reports//ExtentReport.html");
+		extReports = new ExtentReports();
 		extReports.attachReporter(spark);
-		
 	}
-	
+
 	@AfterAll
 	public static void afterAll() {
-		extReports.flush();
-	}
-	
-	@Before
-	public void setup(Scenario scenario) {
-		launchBrowser();
-		extTest=extReports.createTest(scenario.getName());
-		
-	}
-	
-	@After
-	public void teardown() {
-		base.sleep();
-		driver.quit();
-	}
-	
-	@BeforeStep
-	public void beforeStep() {
-		
-	}
-	
-	@AfterStep
-	public void afterStep() {
-		
+		if (extReports != null) {
+			extReports.flush();
+		}
 	}
 
+	@Before
+	public void setUp(Scenario scenario) {
+		launchBrowser(); // Initialize driver
+		driver = Base.driver; // Assign driver from Base
+		extTest = extReports.createTest(scenario.getName());
+	}
+
+	@After
+	public void tearDown() {
+		Base.sleep();
+		
+		  if (driver != null) { driver.quit(); }
+		 
+	}
 }
